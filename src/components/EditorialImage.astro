@@ -1,0 +1,68 @@
+---
+interface Props {
+  src?: string | null;
+  alt: string;
+  ratio?: 'video' | '4/3';
+  priority?: boolean;
+  fallbackLabel?: string;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  ratio = '4/3',
+  priority = false,
+  fallbackLabel = 'Seijaku Tech',
+  class: extraClass = ''
+} = Astro.props;
+
+const hasSrc = typeof src === 'string' && src.trim().length > 0;
+const ratioClass = ratio === 'video' ? 'aspect-video' : 'aspect-4/3';
+---
+
+<div
+  class:list={[
+    'relative w-full overflow-hidden rounded-lg border border-border bg-linear-to-br from-surface-subtle via-paper to-accent-soft',
+    ratioClass,
+    extraClass
+  ]}
+>
+  <!-- Respaldo editorial visible mientras carga o si la imagen externa falla -->
+  <div
+    data-editorial-fallback
+    aria-hidden={hasSrc ? 'true' : undefined}
+    class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center"
+  >
+    <span class="flex h-9 w-9 items-center justify-center rounded-full border border-accent-border bg-surface/80 text-accent-strong">
+      <svg
+        class="h-4 w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+        <path d="M12 4v3M12 17v3M4 12h3M17 12h3" />
+      </svg>
+    </span>
+    <span class="font-mono text-xs text-ink-muted">{fallbackLabel}</span>
+  </div>
+
+  {hasSrc && (
+    <img
+      src={src}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : undefined}
+      referrerpolicy="no-referrer"
+      onerror="this.classList.add('hidden')"
+      class="relative z-10 h-full w-full object-cover saturate-85 contrast-95 transition-transform duration-500 ease-out group-hover:scale-102 dark:brightness-90 dark:saturate-80"
+    />
+  )}
+</div>

@@ -1,0 +1,511 @@
+---
+import EmptyState from './EmptyState.astro';
+import { withBase } from '../lib/paths';
+import { formatCLP } from '../lib/catalog';
+
+interface ServiceSummary {
+  slug: string;
+  code: string;
+  title: string;
+  priceCLP: number;
+  estimatedTime: string;
+}
+
+interface IssueItem {
+  id: string;
+  code: string;
+  title: string;
+  deviceType: 'notebook' | 'desktop' | 'impresora' | 'red';
+  severity: 'baja' | 'media' | 'alta';
+  summary: string;
+  likelyCause: string;
+  firstCheck: string;
+  estimatedCostMin: number;
+  estimatedCostMax: number;
+  estimatedTime: string;
+  recommendedServiceSlugs: string[];
+}
+
+interface Props {
+  issues: IssueItem[];
+  services: ServiceSummary[];
+}
+
+const { issues, services } = Astro.props;
+
+const serviceLookup = Object.fromEntries(services.map((s) => [s.slug, s]));
+
+const deviceLabels: Record<IssueItem['deviceType'], string> = {
+  notebook: 'Notebook',
+  desktop: 'PC Escritorio',
+  impresora: 'Impresora',
+  red: 'Red / Wi-Fi'
+};
+
+const severityLabels: Record<IssueItem['severity'], { label: string; classes: string }> = {
+  baja: { label: 'Prioridad baja', classes: 'bg-status-ok-bg text-status-ok-text' },
+  media: { label: 'Prioridad media', classes: 'bg-status-warn-bg text-status-warn-text' },
+  alta: { label: 'Atención prioritaria', classes: 'bg-status-alert-bg text-status-alert-text' }
+};
+
+const clientPayload = {
+  baseServicesPath: withBase('/servicios'),
+  serviceLinkSuffix: '/',
+  contactPath: withBase('/contacto'),
+  services: serviceLookup,
+  issues: issues.map((issue) => ({
+    id: issue.id,
+    code: issue.code,
+    title: issue.title,
+    deviceType: issue.deviceType,
+    severity: issue.severity,
+    estimatedCostMin: issue.estimatedCostMin,
+    estimatedCostMax: issue.estimatedCostMax,
+    estimatedTime: issue.estimatedTime,
+    recommendedServiceSlugs: issue.recommendedServiceSlugs
+  }))
+};
+---
+
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+  <!-- Columna izquierda: Filtro y catálogo de fallas frecuentes -->
+  <div class="min-w-0 space-y-6 lg:col-span-8">
+    <div class="rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative min-w-0 flex-1">
+          <label for="dx-search" class="sr-only">Buscar síntoma o código de diagnóstico</label>
+          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-ink-muted" aria-hidden="true">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            id="dx-search"
+            type="search"
+            placeholder="Describe un síntoma (ej. lento, pantalla azul, rayas, Wi-Fi)..."
+            autocomplete="off"
+            class="min-h-11 w-full rounded-lg border border-border bg-paper py-2.5 pr-4 pl-10 text-sm text-ink placeholder:text-ink-muted focus:border-accent-strong focus:bg-surface focus:outline-none"
+          />
+        </div>
+        <button
+          type="button"
+          id="dx-clear-filters"
+          class="hidden min-h-11 cursor-pointer rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs font-medium text-ink hover:border-border-strong"
+        >
+          Limpiar búsqueda
+        </button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4" role="group" aria-label="Filtrar por tipo de equipo">
+        <button
+          type="button"
+          data-device-filter="all"
+          aria-pressed="true"
+          class="dx-pill inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-accent-strong bg-accent-strong px-3.5 py-1.5 text-xs font-medium text-on-accent"
+        >
+          Todos los equipos
+        </button>
+        {Object.entries(deviceLabels).map(([key, label]) => (
+          <button
+            type="button"
+            data-device-filter={key}
+            aria-pressed="false"
+            class="dx-pill inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:border-accent-border hover:text-ink"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <p id="dx-status" aria-live="polite" class="mt-4 mb-0 border-t border-border pt-3 font-mono text-xs text-ink-muted">
+        Mostrando {issues.length} códigos de diagnóstico frecuentes · Selecciona uno o más para estimar
+      </p>
+    </div>
+
+    <div id="dx-list" class="space-y-4">
+      {issues.map((issue) => {
+        const sev = severityLabels[issue.severity];
+        const searchBlob = [
+          issue.code,
+          issue.title,
+          issue.summary,
+          issue.likelyCause,
+          deviceLabels[issue.deviceType]
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <article
+            data-dx-card
+            data-id={issue.id}
+            data-device={issue.deviceType}
+            data-search={searchBlob}
+            class="rounded-xl border border-border bg-surface p-5 sm:p-6 transition-colors hover:border-accent-border"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-medium text-accent-strong">{issue.code}</span>
+                <span class="rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-muted">
+                  {deviceLabels[issue.deviceType]}
+                </span>
+                <span class:list={['rounded-md px-2 py-0.5 font-mono text-xs', sev.classes]}>
+                  {sev.label}
+                </span>
+              </div>
+
+              <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:border-accent-border">
+                <input
+                  type="checkbox"
+                  value={issue.id}
+                  data-dx-checkbox
+                  class="h-4 w-4 accent-accent-strong"
+                />
+                <span>Agregar al estimador</span>
+              </label>
+            </div>
+
+            <h3 class="mt-3 text-lg font-semibold text-ink">{issue.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{issue.summary}</p>
+
+            <dl class="mt-4 grid grid-cols-1 gap-4 border-t border-border pt-4 text-sm sm:grid-cols-2">
+              <div>
+                <dt class="font-mono text-xs text-ink-muted">Causa habitual</dt>
+                <dd class="mt-1 text-ink">{issue.likelyCause}</dd>
+              </div>
+              <div>
+                <dt class="font-mono text-xs text-ink-muted">Verificación inicial sugerida</dt>
+                <dd class="mt-1 text-ink">{issue.firstCheck}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-muted">
+                <span>
+                  Est. {formatCLP(issue.estimatedCostMin)} – {formatCLP(issue.estimatedCostMax)}
+                </span>
+                <span>·</span>
+                <span>{issue.estimatedTime}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                {issue.recommendedServiceSlugs.map((slug) => {
+                  const svc = serviceLookup[slug];
+                  if (!svc) return null;
+                  return (
+                    <a
+                      href={withBase(`/servicios/${svc.slug}`)}
+                      class="inline-flex min-h-9 max-w-full items-center rounded-md border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-strong no-underline break-words hover:bg-accent-strong hover:text-on-accent"
+                    >
+                      {svc.code}: {svc.title}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <EmptyState
+      id="dx-empty"
+      title="No encontramos síntomas coincidentes"
+      description="Puedes limpiar el filtro para ver los 8 códigos frecuentes o escribirnos directamente contándonos qué le ocurre a tu equipo."
+      buttonId="dx-empty-reset"
+      buttonLabel="Mostrar todos los diagnósticos"
+    />
+  </div>
+
+  <!-- Columna derecha: Estimador interactivo -->
+  <aside
+    aria-label="Resumen del estimador de diagnóstico"
+    class="rounded-xl border border-border bg-surface p-6 lg:sticky lg:top-24 lg:col-span-4"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <p class="m-0 font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+        Estimador preliminar
+      </p>
+      <span id="dx-selected-count" class="rounded-md bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-muted">
+        0 seleccionados
+      </span>
+    </div>
+
+    <h2 class="mt-2 text-xl font-semibold text-ink">Hoja de evaluación</h2>
+    <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+      Marca uno o varios síntomas de la lista para estimar un rango referencial y ver los servicios técnicos recomendados.
+    </p>
+
+    <div id="dx-summary-empty" class="mt-6 rounded-lg border border-dashed border-border-strong bg-paper p-5 text-center">
+      <p class="m-0 text-sm text-ink-muted">
+        Aún no has seleccionado ningún síntoma. Marca una casilla de la izquierda para comenzar.
+      </p>
+    </div>
+
+    <div id="dx-summary-content" class="mt-6 hidden space-y-5">
+      <div class="rounded-lg border border-border bg-paper p-4">
+        <p class="m-0 font-mono text-xs text-ink-muted">Rango estimado de mano de obra</p>
+        <p id="dx-estimate-price" class="mt-1 mb-0 font-mono text-2xl font-semibold text-ink">—</p>
+        <p id="dx-estimate-time" class="mt-1 mb-0 font-mono text-xs text-ink-muted">—</p>
+      </div>
+
+      <div>
+        <h3 class="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+          Síntomas incluidos
+        </h3>
+        <ul id="dx-selected-list" class="mt-2.5 space-y-1.5 text-sm text-ink"></ul>
+      </div>
+
+      <div>
+        <h3 class="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+          Servicios recomendados
+        </h3>
+        <ul id="dx-recommended-list" class="mt-2.5 space-y-2"></ul>
+      </div>
+
+      <div class="flex flex-col gap-2.5 border-t border-border pt-4">
+        <a
+          id="dx-contact-cta"
+          href={withBase('/contacto')}
+          class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent-strong px-4 py-2.5 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+        >
+          Enviar diagnóstico a taller
+        </a>
+        <button
+          type="button"
+          id="dx-clear-selection"
+          class="min-h-10 w-full cursor-pointer rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-ink-muted hover:border-border-strong hover:text-ink"
+        >
+          Limpiar selección
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script type="application/json" id="dx-payload" set:html={JSON.stringify(clientPayload)} />
+
+<script>
+  interface ClientService {
+    slug: string;
+    code: string;
+    title: string;
+    priceCLP: number;
+    estimatedTime: string;
+  }
+  interface ClientIssue {
+    id: string;
+    code: string;
+    title: string;
+    deviceType: string;
+    severity: string;
+    estimatedCostMin: number;
+    estimatedCostMax: number;
+    estimatedTime: string;
+    recommendedServiceSlugs: string[];
+  }
+  interface DxPayload {
+    baseServicesPath: string;
+    serviceLinkSuffix?: string;
+    contactPath: string;
+    services: Record<string, ClientService>;
+    issues: ClientIssue[];
+  }
+
+  const payloadEl = document.getElementById('dx-payload');
+  if (payloadEl?.textContent) {
+    const data = JSON.parse(payloadEl.textContent) as DxPayload;
+    const issueMap = new Map(data.issues.map((i) => [i.id, i]));
+
+    const searchInput = document.getElementById('dx-search') as HTMLInputElement | null;
+    const clearFiltersBtn = document.getElementById('dx-clear-filters');
+    const deviceButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-device-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-dx-card]'));
+    const statusEl = document.getElementById('dx-status');
+    const emptyEl = document.getElementById('dx-empty');
+    const emptyResetBtn = document.getElementById('dx-empty-reset');
+
+    const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-dx-checkbox]'));
+    const selectedCountEl = document.getElementById('dx-selected-count');
+    const summaryEmptyEl = document.getElementById('dx-summary-empty');
+    const summaryContentEl = document.getElementById('dx-summary-content');
+    const estimatePriceEl = document.getElementById('dx-estimate-price');
+    const estimateTimeEl = document.getElementById('dx-estimate-time');
+    const selectedListEl = document.getElementById('dx-selected-list');
+    const recommendedListEl = document.getElementById('dx-recommended-list');
+    const contactCtaEl = document.getElementById('dx-contact-cta') as HTMLAnchorElement | null;
+    const clearSelectionBtn = document.getElementById('dx-clear-selection');
+
+    let activeDevice = 'all';
+    const selectedIds = new Set<string>();
+
+    const clp = new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+      maximumFractionDigits: 0
+    });
+
+    function updateDeviceButtons() {
+      deviceButtons.forEach((btn) => {
+        const isCurrent = btn.dataset.deviceFilter === activeDevice;
+        btn.setAttribute('aria-pressed', String(isCurrent));
+        btn.classList.toggle('border-accent-strong', isCurrent);
+        btn.classList.toggle('bg-accent-strong', isCurrent);
+        btn.classList.toggle('text-on-accent', isCurrent);
+        btn.classList.toggle('border-border', !isCurrent);
+        btn.classList.toggle('bg-paper', !isCurrent);
+        btn.classList.toggle('text-ink-muted', !isCurrent);
+      });
+    }
+
+    function applyFilters() {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const matchesDevice = activeDevice === 'all' || card.dataset.device === activeDevice;
+        const matchesQuery = !query || (card.dataset.search || '').includes(query);
+        const show = matchesDevice && matchesQuery;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+
+      const hasFilter = activeDevice !== 'all' || query.length > 0;
+      clearFiltersBtn?.classList.toggle('hidden', !hasFilter);
+      emptyEl?.classList.toggle('hidden', visible > 0);
+
+      if (statusEl) {
+        statusEl.textContent =
+          visible === data.issues.length
+            ? `Mostrando ${visible} códigos de diagnóstico frecuentes · Selecciona uno o más para estimar`
+            : `Mostrando ${visible} de ${data.issues.length} códigos coincidentes`;
+      }
+    }
+
+    function renderEstimate() {
+      const count = selectedIds.size;
+      if (selectedCountEl) {
+        selectedCountEl.textContent = count === 1 ? '1 seleccionado' : `${count} seleccionados`;
+      }
+
+      if (count === 0) {
+        summaryEmptyEl?.classList.remove('hidden');
+        summaryContentEl?.classList.add('hidden');
+        return;
+      }
+
+      summaryEmptyEl?.classList.add('hidden');
+      summaryContentEl?.classList.remove('hidden');
+
+      const chosen = Array.from(selectedIds)
+        .map((id) => issueMap.get(id))
+        .filter((item): item is ClientIssue => Boolean(item));
+
+      const minSum = chosen.reduce((acc, item) => acc + item.estimatedCostMin, 0);
+      const maxSum = chosen.reduce((acc, item) => acc + item.estimatedCostMax, 0);
+      const discountFactor = chosen.length > 1 ? 0.85 : 1;
+      const adjustedMin = Math.round((minSum * discountFactor) / 1000) * 1000;
+      const adjustedMax = Math.round((maxSum * discountFactor) / 1000) * 1000;
+
+      if (estimatePriceEl) {
+        estimatePriceEl.textContent = `${clp.format(adjustedMin)} – ${clp.format(adjustedMax)}`;
+      }
+      if (estimateTimeEl) {
+        estimateTimeEl.textContent =
+          chosen.length > 1
+            ? 'Tiempo estimado combinado: 24 – 48 h (sujeto a revisión en taller)'
+            : `Tiempo referencial: ${chosen[0].estimatedTime}`;
+      }
+
+      if (selectedListEl) {
+        selectedListEl.replaceChildren();
+        chosen.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-baseline gap-2';
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'font-mono text-xs text-accent-strong shrink-0';
+          codeSpan.textContent = item.code;
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = item.title;
+          li.append(codeSpan, titleSpan);
+          selectedListEl.append(li);
+        });
+      }
+
+      const recommendedSlugs = Array.from(
+        new Set(chosen.flatMap((item) => item.recommendedServiceSlugs))
+      );
+
+      if (recommendedListEl) {
+        recommendedListEl.replaceChildren();
+        recommendedSlugs.forEach((slug) => {
+          const svc = data.services[slug];
+          if (!svc) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = `${data.baseServicesPath.replace(/\/$/, '')}/${svc.slug}${data.serviceLinkSuffix || ''}`;
+          link.className =
+            'flex items-center justify-between gap-2 rounded-lg border border-border bg-paper px-3 py-2 text-xs text-ink no-underline hover:border-accent-border hover:text-accent-strong';
+          const left = document.createElement('span');
+          left.className = 'font-medium';
+          left.textContent = svc.title;
+          const right = document.createElement('span');
+          right.className = 'font-mono text-ink-muted shrink-0';
+          right.textContent = clp.format(svc.priceCLP);
+          link.append(left, right);
+          li.append(link);
+          recommendedListEl.append(li);
+        });
+      }
+
+      if (contactCtaEl) {
+        const codes = chosen.map((c) => c.code).join(', ');
+        const firstService = recommendedSlugs[0] ? data.services[recommendedSlugs[0]]?.title : '';
+        const params = new URLSearchParams();
+        if (firstService) params.set('servicio', firstService);
+        params.set('falla', codes);
+        contactCtaEl.href = `${data.contactPath}?${params.toString()}`;
+      }
+    }
+
+    deviceButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeDevice = btn.dataset.deviceFilter || 'all';
+        updateDeviceButtons();
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilters);
+
+    const resetAllFilters = () => {
+      activeDevice = 'all';
+      if (searchInput) searchInput.value = '';
+      updateDeviceButtons();
+      applyFilters();
+    };
+
+    clearFiltersBtn?.addEventListener('click', resetAllFilters);
+    emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+    checkboxes.forEach((box) => {
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          selectedIds.add(box.value);
+        } else {
+          selectedIds.delete(box.value);
+        }
+        renderEstimate();
+      });
+    });
+
+    clearSelectionBtn?.addEventListener('click', () => {
+      selectedIds.clear();
+      checkboxes.forEach((box) => {
+        box.checked = false;
+      });
+      renderEstimate();
+    });
+  }
+</script>

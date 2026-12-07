@@ -1,0 +1,228 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { CATEGORIES } from '../../lib/catalog';
+
+const allServices = await getCollection('servicios');
+
+const categoryCounts = Object.fromEntries(
+  CATEGORIES.map((cat) => [
+    cat.id,
+    allServices.filter((item) => item.data.category === cat.id).length
+  ])
+);
+---
+
+<BaseLayout
+  title="Catálogo de Servicios"
+  description="Explora el catálogo completo de servicios técnicos de Seijaku Tech con filtrado por categoría, búsqueda instantánea y valores referenciales transparentes."
+>
+  <PageHeader
+    eyebrow="Archivo de servicios"
+    title="Catálogo técnico general"
+    description="Filtra por especialidad o busca por síntoma, componente o código técnico. Cada ficha detalla alcances, tiempos estimados y servicios relacionados."
+    breadcrumbs={[
+      { label: 'Inicio', href: '/' },
+      { label: 'Servicios' }
+    ]}
+    meta={`${allServices.length} servicios documentados`}
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <FilterBar totalCount={allServices.length} categoryCounts={categoryCounts} />
+
+    <div
+      id="services-grid"
+      class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+    >
+      {allServices.map(({ data }, index) => (
+        <div data-card-wrapper data-order={index} class="contents">
+          <ServiceCard
+            slug={data.slug}
+            code={data.code}
+            title={data.title}
+            category={data.category}
+            summary={data.summary}
+            image={data.image}
+            imageAlt={data.imageAlt}
+            priceCLP={data.priceCLP}
+            estimatedTime={data.estimatedTime}
+            modality={data.modality}
+            symptoms={data.symptoms}
+            includes={data.includes}
+          />
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-8">
+      <EmptyState
+        id="catalog-empty-state"
+        buttonId="empty-reset-btn"
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('catalog-search') as HTMLInputElement | null;
+  const sortSelect = document.getElementById('catalog-sort') as HTMLSelectElement | null;
+  const clearBtn = document.getElementById('catalog-clear-btn');
+  const emptyResetBtn = document.getElementById('empty-reset-btn');
+  const emptyState = document.getElementById('catalog-empty-state');
+  const statusEl = document.getElementById('catalog-results-status');
+  const grid = document.getElementById('services-grid');
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-category-filter]')
+  );
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-service-card]'));
+  const totalCount = cards.length;
+
+  const originalOrder = new Map<HTMLElement, number>();
+  cards.forEach((card, index) => originalOrder.set(card, index));
+
+  let activeCategory = 'all';
+
+  function syncUrlParams(query: string) {
+    const url = new URL(window.location.href);
+    if (activeCategory !== 'all') {
+      url.searchParams.set('categoria', activeCategory);
+    } else {
+      url.searchParams.delete('categoria');
+    }
+
+    if (query) {
+      url.searchParams.set('q', query);
+    } else {
+      url.searchParams.delete('q');
+    }
+
+    try {
+      window.history.replaceState({}, '', url);
+    } catch {
+      // Ignorar en entornos file:// donde replaceState está restringido
+    }
+  }
+
+  function updateCategoryButtons() {
+    filterButtons.forEach((btn) => {
+      const isSelected = btn.dataset.categoryFilter === activeCategory;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.classList.toggle('border-accent-strong', isSelected);
+      btn.classList.toggle('bg-accent-strong', isSelected);
+      btn.classList.toggle('text-on-accent', isSelected);
+      btn.classList.toggle('border-border', !isSelected);
+      btn.classList.toggle('bg-paper', !isSelected);
+      btn.classList.toggle('text-ink-muted', !isSelected);
+
+      const countBadge = btn.querySelector('span.font-mono');
+      if (countBadge) {
+        countBadge.classList.toggle('text-ink-muted', !isSelected);
+        countBadge.classList.toggle('opacity-80', isSelected);
+      }
+    });
+  }
+
+  function sortCards() {
+    if (!grid || !sortSelect) return;
+    const mode = sortSelect.value;
+
+    const sorted = [...cards].sort((a, b) => {
+      if (mode === 'price-asc') {
+        return Number(a.dataset.price || 0) - Number(b.dataset.price || 0);
+      }
+      if (mode === 'price-desc') {
+        return Number(b.dataset.price || 0) - Number(a.dataset.price || 0);
+      }
+      if (mode === 'alpha') {
+        return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'es');
+      }
+      return (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0);
+    });
+
+    sorted.forEach((card) => {
+      const parent = card.parentElement;
+      if (parent && parent.hasAttribute('data-card-wrapper')) {
+        grid.appendChild(parent);
+      } else {
+        grid.appendChild(card);
+      }
+    });
+  }
+
+  function applyFilters(updateHistory = true) {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const matchesQuery = !query || (card.dataset.search || '').includes(query);
+      const isVisible = matchesCategory && matchesQuery;
+      card.classList.toggle('hidden', !isVisible);
+      if (isVisible) visibleCount += 1;
+    });
+
+    const hasActiveFilter =
+      activeCategory !== 'all' || query.length > 0 || (sortSelect?.value ?? 'default') !== 'default';
+
+    clearBtn?.classList.toggle('hidden', !hasActiveFilter);
+    emptyState?.classList.toggle('hidden', visibleCount > 0);
+    grid?.classList.toggle('hidden', visibleCount === 0);
+
+    if (statusEl) {
+      statusEl.textContent =
+        visibleCount === 1
+          ? `Mostrando 1 de ${totalCount} servicios técnicos`
+          : `Mostrando ${visibleCount} de ${totalCount} servicios técnicos`;
+    }
+
+    if (updateHistory) {
+      syncUrlParams(query);
+    }
+  }
+
+  function resetAll() {
+    activeCategory = 'all';
+    if (searchInput) searchInput.value = '';
+    if (sortSelect) sortSelect.value = 'default';
+    updateCategoryButtons();
+    sortCards();
+    applyFilters(true);
+    searchInput?.focus();
+  }
+
+  // Inicialización desde parámetros de URL (?categoria=...&q=...)
+  const initialParams = new URLSearchParams(window.location.search);
+  const urlCategory = initialParams.get('categoria');
+  const urlQuery = initialParams.get('q');
+
+  if (urlCategory && filterButtons.some((b) => b.dataset.categoryFilter === urlCategory)) {
+    activeCategory = urlCategory;
+  }
+  if (urlQuery && searchInput) {
+    searchInput.value = urlQuery;
+  }
+
+  updateCategoryButtons();
+  applyFilters(false);
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.categoryFilter || 'all';
+      updateCategoryButtons();
+      applyFilters(true);
+    });
+  });
+
+  searchInput?.addEventListener('input', () => applyFilters(true));
+  sortSelect?.addEventListener('change', () => {
+    sortCards();
+    applyFilters(false);
+  });
+  clearBtn?.addEventListener('click', resetAll);
+  emptyResetBtn?.addEventListener('click', resetAll);
+</script>

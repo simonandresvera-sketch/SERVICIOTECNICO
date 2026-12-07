@@ -1,0 +1,453 @@
+[
+  {
+    "id": "formateo-windows",
+    "slug": "formateo-windows",
+    "code": "ST-NB-01",
+    "title": "Formateo y Reinstalación de Windows 10 / 11",
+    "category": "notebooks",
+    "summary": "Instalación limpia desde cero con controladores oficiales, actualizaciones críticas y configuración base lista para trabajar.",
+    "description": "Restauramos la estabilidad completa del sistema operativo eliminando errores acumulados, particiones corruptas o instalaciones lentas. Cada equipo se entrega actualizado, con drivers verificados del fabricante y ajuste inicial de rendimiento.",
+    "image": "https://images.unsplash.com/photo-1752223638233-4c9545333f89?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Notebook sobre un escritorio blanco minimalista iluminado con luz natural suave",
+    "priceCLP": 25000,
+    "priceNote": "No incluye respaldo previo de archivos (disponible como servicio complementario).",
+    "estimatedTime": "4 – 6 h",
+    "warranty": "90 días en instalación y estabilidad de sistema",
+    "modality": "Taller",
+    "featured": true,
+    "includes": [
+      "Instalación limpia de Windows 10 u 11 según compatibilidad real del equipo",
+      "Instalación de controladores oficiales de video, chipset, audio y red",
+      "Actualizaciones de seguridad del sistema y navegador base",
+      "Configuración de perfil de energía y desactivación de procesos innecesarios",
+      "Prueba funcional de puertos USB, cámara, audio y Wi-Fi"
+    ],
+    "symptoms": [
+      "El sistema tarda varios minutos en iniciar o se congela al abrir programas",
+      "Pantallas azules recurrentes (BSOD) o ciclos de reparación automática",
+      "Windows Update falla continuamente o faltan archivos críticos",
+      "Equipo adquirido de segunda mano que requiere dejarse como nuevo"
+    ],
+    "recommendations": [
+      "Si tienes fotos o documentos importantes, solicita primero un respaldo verificado.",
+      "En equipos con disco mecánico (HDD), combinar con actualización a SSD multiplica la velocidad."
+    ],
+    "relatedSlugs": [
+      "respaldo-migracion-datos",
+      "cambio-ssd-ram",
+      "optimizacion-rendimiento"
+    ]
+  },
+  {
+    "id": "cambio-ssd-ram",
+    "slug": "cambio-ssd-ram",
+    "code": "ST-NB-02",
+    "title": "Actualización de SSD NVMe y Memoria RAM",
+    "category": "notebooks",
+    "summary": "Reemplazo de disco lento por unidad de estado sólido y ampliación de memoria RAM verificando compatibilidad técnica.",
+    "description": "Evaluamos las especificaciones de la placa madre para instalar módulos RAM y unidades SSD SATA o NVMe 100% compatibles. Incluye montaje limpio, verificación en BIOS y prueba de lectura/escritura y estabilidad.",
+    "image": "https://images.unsplash.com/photo-1676554565685-3aeb5d7ad1b7?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Dos módulos de memoria RAM dispuestos con orden sobre una superficie blanca limpia",
+    "priceCLP": 18000,
+    "priceNote": "Valor por mano de obra de montaje y configuración; repuesto SSD/RAM según cotización.",
+    "estimatedTime": "2 – 4 h",
+    "warranty": "90 días en montaje + garantía del fabricante en componentes",
+    "modality": "Taller",
+    "featured": true,
+    "includes": [
+      "Verificación de compatibilidad de frecuencias, formato M.2 / SATA y capacidad máxima",
+      "Apertura segura con herramientas antiestáticas y montaje de componentes",
+      "Configuración en BIOS/UEFI y validación de detección completa",
+      "Test de memoria RAM y prueba de velocidad secuencial del SSD",
+      "Asesoría para reutilizar el disco antiguo como unidad externa USB"
+    ],
+    "symptoms": [
+      "Uso del disco al 100% constante en el Administrador de Tareas",
+      "Navegador lento al mantener varias pestañas o videollamadas abiertas",
+      "Falta crónica de espacio de almacenamiento disponible",
+      "Notebooks de 3 a 6 años con buen procesador pero respuesta pesada"
+    ],
+    "recommendations": [
+      "Podemos clonar tu sistema actual al nuevo SSD para no perder programas ni configuración."
+    ],
+    "relatedSlugs": [
+      "respaldo-migracion-datos",
+      "formateo-windows",
+      "limpieza-pasta-termica"
+    ]
+  },
+  {
+    "id": "reparacion-bisagras-pantalla",
+    "slug": "reparacion-bisagras-pantalla",
+    "code": "ST-NB-03",
+    "title": "Diagnóstico de Pantalla, Teclado y Bisagras",
+    "category": "notebooks",
+    "summary": "Evaluación y reemplazo preciso de paneles quebrados, teclados con teclas fallando o chasis con bisagras sueltas.",
+    "description": "Atendemos daños mecánicos y de periféricos integrados en notebooks. Desarmamos cuidadosamente el conjunto de pantalla o palmrest, identificamos el número de parte exacto y realizamos el reemplazo o refuerzo estructural.",
+    "image": "https://images.unsplash.com/photo-1764755932155-dabbee87df7e?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Notebook abierto junto a teclado inalámbrico y planta pequeña bajo luz de ventana",
+    "priceCLP": 28000,
+    "priceNote": "Valor base de intervención; el costo del repuesto exacto se confirma tras inspección.",
+    "estimatedTime": "24 – 48 h",
+    "warranty": "90 días en mano de obra e instalación",
+    "modality": "Taller",
+    "featured": false,
+    "includes": [
+      "Desarme controlado y verificación del código exacto de repuesto (P/N)",
+      "Revisión de cable flex de video y conector en placa madre",
+      "Instalación de panel LED/IPS, teclado o ajuste/reparación de anclaje de bisagras",
+      "Calibración de tensión mecánica para evitar futuras fracturas del bisel",
+      "Prueba de píxeles, brillo y registro completo de cada tecla"
+    ],
+    "symptoms": [
+      "Líneas verticales, manchas negras o parpadeo al mover la tapa",
+      "Crujidos o separación del marco plástico al abrir o cerrar el notebook",
+      "Teclas que no responden o se repiten solas tras un derrame",
+      "Imagen muy tenue visible solo con linterna (falla de retroiluminación)"
+    ],
+    "recommendations": [
+      "Evita forzar la apertura si una bisagra está trabada; puede dañar el cable de pantalla."
+    ],
+    "relatedSlugs": [
+      "diagnostico-integral-hardware",
+      "limpieza-pasta-termica"
+    ]
+  },
+  {
+    "id": "diagnostico-integral-hardware",
+    "slug": "diagnostico-integral-hardware",
+    "code": "ST-NB-04",
+    "title": "Diagnóstico Integral de Hardware y Placa",
+    "category": "notebooks",
+    "summary": "Inspección metódica de energía, discos, memoria, temperaturas y fallas intermitentes con informe escrito transparente.",
+    "description": "Cuando un equipo no enciende, se apaga sin aviso o presenta fallas difíciles de aislar, aplicamos un protocolo ordenado de pruebas de hardware y software antes de proponer cualquier reparación o compra de repuestos.",
+    "image": "https://images.unsplash.com/photo-1672165408232-282e70a13f95?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Vista superior detallada de placas base con zócalos de procesador y ranuras de memoria en luz natural",
+    "priceCLP": 10000,
+    "priceNote": "El valor del diagnóstico se abona íntegramente si apruebas la reparación con nosotros.",
+    "estimatedTime": "24 h",
+    "warranty": "Informe técnico documentado sin compromiso",
+    "modality": "Taller",
+    "featured": true,
+    "includes": [
+      "Medición de cargador, conector de carga y consumo eléctrico inicial",
+      "Análisis S.M.A.R.T. de salud de unidades SSD/HDD y sectores defectuosos",
+      "Pruebas de memoria RAM, sensores térmicos y estabilidad bajo carga",
+      "Inspección visual de placa madre ante humedad, sulfatación o componentes dañados",
+      "Entrega de informe técnico claro con alternativas de solución y presupuesto cerrado"
+    ],
+    "symptoms": [
+      "El equipo no enciende o las luces parpadean y se apaga inmediatamente",
+      "Apagados súbitos mientras trabajas o reproduces video",
+      "Ruidos anómalos provenientes del disco o ventiladores",
+      "Puertos USB, HDMI o carga intermitentes"
+    ],
+    "recommendations": [
+      "Trae siempre el cargador original del equipo para descartar fallas de alimentación."
+    ],
+    "relatedSlugs": [
+      "limpieza-pasta-termica",
+      "cambio-ssd-ram",
+      "formateo-windows"
+    ]
+  },
+  {
+    "id": "limpieza-pasta-termica",
+    "slug": "limpieza-pasta-termica",
+    "code": "ST-MT-01",
+    "title": "Limpieza Interna y Cambio de Pasta Térmica",
+    "category": "mantenimiento",
+    "summary": "Mantenimiento físico preventivo de disipadores, ventiladores y renovación con pasta térmica de alta conductividad.",
+    "description": "El polvo acumulado y la pasta térmica reseca elevan la temperatura interna y acortan la vida útil del procesador y tarjeta gráfica. Realizamos limpieza profunda sin estática y validamos el descenso térmico real.",
+    "image": "https://images.unsplash.com/photo-1709102884400-b50ca1a12bc3?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Técnico realizando mantenimiento interno en el ventilador y disipador de cobre de un notebook abierto",
+    "priceCLP": 15000,
+    "priceNote": "Incluye pasta térmica de alto desempeño; notebooks gamer con metal líquido se evalúan aparte.",
+    "estimatedTime": "2 – 3 h",
+    "warranty": "90 días en trabajo térmico y ensamblaje",
+    "modality": "Taller",
+    "featured": true,
+    "includes": [
+      "Desarme completo del sistema de refrigeración y extracción de polvo en aletas",
+      "Limpieza de ventiladores, rejillas y contactos con alcohol isopropílico",
+      "Retiro de compuesto seco y aplicación uniforme de pasta térmica nueva",
+      "Revisión de thermal pads en memoria VRAM y reguladores de voltaje",
+      "Registro comparativo de temperaturas en reposo y carga antes/después"
+    ],
+    "symptoms": [
+      "Ventiladores funcionando a máxima velocidad y ruido constante",
+      "Carcasa o zona del teclado excesivamente caliente al tacto",
+      "Caídas bruscas de rendimiento (thermal throttling) en juegos o edición",
+      "Más de 12 a 18 meses sin mantenimiento interno preventivo"
+    ],
+    "recommendations": [
+      "Recomendamos realizar este mantenimiento cada 12 meses en notebooks de uso diario."
+    ],
+    "relatedSlugs": [
+      "optimizacion-rendimiento",
+      "diagnostico-integral-hardware",
+      "cambio-ssd-ram"
+    ]
+  },
+  {
+    "id": "optimizacion-rendimiento",
+    "slug": "optimizacion-rendimiento",
+    "code": "ST-MT-02",
+    "title": "Optimización Integral del Sistema",
+    "category": "mantenimiento",
+    "summary": "Puesta a punto de software sin perder tus archivos: depuración de inicio, drivers, almacenamiento y estabilidad general.",
+    "description": "Ideal para equipos que funcionan correctamente pero se sienten pesados con el paso del tiempo. Auditamos los programas residentes, actualizamos controladores clave y ajustamos el sistema para recuperar fluidez sin formatear.",
+    "image": "https://images.unsplash.com/photo-1775513999069-318837c9b21b?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Estación de trabajo ordenada en escritorio de madera junto a ventana con luz natural de mañana",
+    "priceCLP": 15000,
+    "priceNote": "Servicio disponible tanto en taller como vía asistencia remota segura.",
+    "estimatedTime": "1.5 – 2 h",
+    "warranty": "30 días de seguimiento ante ajustes de configuración",
+    "modality": "Taller o Remoto",
+    "featured": false,
+    "includes": [
+      "Auditoría y limpieza de aplicaciones de inicio automático innecesarias",
+      "Eliminación de archivos temporales, cachés corruptas y software basura",
+      "Actualización de drivers de gráficos, chipset y utilidades esenciales",
+      "Ajuste de planes de energía, almacenamiento y configuración de navegadores",
+      "Verificación básica de seguridad y espacio libre en disco"
+    ],
+    "symptoms": [
+      "Demora excesiva desde que enciendes el equipo hasta poder usarlo",
+      "Ventanas emergentes o consumo elevado de memoria en segundo plano",
+      "Baja fluidez en ofimática, clases online o juegos ligeros",
+      "Disco casi lleno sin saber qué ocupa el espacio"
+    ],
+    "recommendations": [
+      "Si el equipo presenta signos de malware activo, conviene optar por desinfección profunda."
+    ],
+    "relatedSlugs": [
+      "eliminacion-virus-malware",
+      "limpieza-pasta-termica",
+      "cambio-ssd-ram"
+    ]
+  },
+  {
+    "id": "armado-pc-escritorio",
+    "slug": "armado-pc-escritorio",
+    "code": "ST-MT-03",
+    "title": "Armado y Cableado de PC a Medida",
+    "category": "mantenimiento",
+    "summary": "Ensamblaje profesional desde cero para estaciones de trabajo, oficina o gaming con gestión ordenada de cables y pruebas.",
+    "description": "Armamos tu computador de escritorio cuidando flujo de aire, torque de montaje y orden de cableado. Incluye actualización de BIOS cuando corresponde, instalación de sistema base y pruebas de estabilidad térmica y eléctrica.",
+    "image": "https://images.unsplash.com/photo-1756575802474-b2348cef95c3?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Interior limpio y ordenado de un computador de escritorio armado a medida con ventiladores y cableado prolijo",
+    "priceCLP": 35000,
+    "priceNote": "Corresponde al ensamblaje y validación; asesoría previa de compatibilidad incluida.",
+    "estimatedTime": "4 – 8 h",
+    "warranty": "90 días en mano de obra y ensamblaje",
+    "modality": "Taller",
+    "featured": true,
+    "includes": [
+      "Revisión previa de compatibilidad entre gabinete, fuente, placa, CPU y GPU",
+      "Montaje completo con pasta térmica y ordenamiento limpio de cableado",
+      "Configuración de perfiles XMP/EXPO de memoria RAM y curvas de ventiladores",
+      "Actualización de BIOS/UEFI si la plataforma lo requiere",
+      "Pruebas de estrés de CPU/GPU y monitoreo de voltajes y temperaturas"
+    ],
+    "symptoms": [
+      "Compraste piezas nuevas y necesitas un ensamblaje seguro y prolijo",
+      "Quieres migrar tus componentes actuales a un gabinete con mejor ventilación",
+      "Deseas renovar fuente de poder, refrigeración líquida o tarjeta gráfica"
+    ],
+    "recommendations": [
+      "Si aún no compras las piezas, podemos revisar tu lista sin costo antes de la compra."
+    ],
+    "relatedSlugs": [
+      "formateo-windows",
+      "limpieza-pasta-termica",
+      "cambio-ssd-ram"
+    ]
+  },
+  {
+    "id": "mantenimiento-impresoras-tinta",
+    "slug": "mantenimiento-impresoras-tinta",
+    "code": "ST-IM-01",
+    "title": "Limpieza de Cabezales e Inyectores de Impresora",
+    "category": "impresoras",
+    "summary": "Recuperación de calidad de impresión en equipos de tinta continua y multifuncionales con bandas, cortes o falta de color.",
+    "description": "Realizamos purgado controlado del sistema de tinta, limpieza de cabezales obstruidos, calibración de alineación y revisión de rodillos de arrastre para devolver nitidez a documentos e imágenes.",
+    "image": "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Impresora multifuncional blanca y gris de líneas limpias en espacio de oficina",
+    "priceCLP": 22000,
+    "priceNote": "Aplica a impresoras domésticas y de oficina (Epson EcoTank, Canon G-Series, HP Smart Tank).",
+    "estimatedTime": "24 – 48 h",
+    "warranty": "60 días en limpieza y calibración realizada",
+    "modality": "Taller",
+    "featured": true,
+    "includes": [
+      "Diagnóstico de patrón de inyectores y estado de mangueras de tinta",
+      "Limpieza técnica de cabezal y estación de servicio",
+      "Limpieza de rodillos de alimentación para prevenir atascos de papel",
+      "Alineación de cabezales y prueba impresa de color y escala de grises",
+      "Revisión de nivel de almohadillas y recomendaciones de uso semanal"
+    ],
+    "symptoms": [
+      "Hojas impresas con líneas horizontales blancas o colores ausentes",
+      "Manchas de tinta en los bordes del papel o texto borroso",
+      "Atascos frecuentes al tomar hojas desde la bandeja",
+      "Impresora sin uso durante varios meses que dejó de imprimir bien"
+    ],
+    "recommendations": [
+      "Imprimir al menos una hoja de prueba a color cada 10 días evita que la tinta se seque."
+    ],
+    "relatedSlugs": [
+      "instalacion-impresoras-red",
+      "configuracion-redes-wifi"
+    ]
+  },
+  {
+    "id": "instalacion-impresoras-red",
+    "slug": "instalacion-impresoras-red",
+    "code": "ST-IM-02",
+    "title": "Instalación y Configuración de Impresoras en Red",
+    "category": "impresoras",
+    "summary": "Conexión estable vía Wi-Fi o cable Ethernet, asignación de IP fija y configuración en notebooks, PC y teléfonos.",
+    "description": "Eliminamos las desconexiones constantes de impresoras compartidas en hogar u oficina. Configuramos una dirección IP estable en tu router e instalamos controladores completos para impresión y escaneo en cada dispositivo.",
+    "image": "https://images.unsplash.com/photo-1506188232657-23c9c893ac2b?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Escritorio luminoso de oficina en casa con computador, plantas e impresora integrada",
+    "priceCLP": 16000,
+    "priceNote": "Incluye configuración hasta en 3 equipos dentro de la misma red local.",
+    "estimatedTime": "1 – 2 h",
+    "warranty": "30 días de soporte por configuración de red",
+    "modality": "Domicilio / Taller",
+    "featured": false,
+    "includes": [
+      "Conexión de la impresora a la red Wi-Fi o Ethernet con IP fija reservada",
+      "Instalación de controladores oficiales y utilidades de escaneo en red",
+      "Pruebas de impresión desde Windows, macOS o dispositivos móviles",
+      "Depuración de colas de impresión bloqueadas y puertos duplicados"
+    ],
+    "symptoms": [
+      "La impresora aparece constantemente 'Sin conexión' aunque esté encendida",
+      "Solo imprime por cable USB pero falla al enviar trabajos por Wi-Fi",
+      "El escáner no logra enviar archivos hacia el computador",
+      "Cambio reciente de router o compañía de internet"
+    ],
+    "recommendations": [
+      "Reservar una IP fija en el router evita que Windows pierda la impresora al reiniciar."
+    ],
+    "relatedSlugs": [
+      "configuracion-redes-wifi",
+      "mantenimiento-impresoras-tinta"
+    ]
+  },
+  {
+    "id": "eliminacion-virus-malware",
+    "slug": "eliminacion-virus-malware",
+    "code": "ST-RS-01",
+    "title": "Eliminación Profunda de Virus y Malware",
+    "category": "redes-sistemas",
+    "summary": "Desinfección controlada de troyanos, adware, secuestradores de navegador y blindaje preventivo de cuentas y sistema.",
+    "description": "Aislamos y removemos software malicioso persistente usando herramientas de diagnóstico fuera de línea y análisis de procesos. Dejamos tu navegador limpio, revisamos extensiones sospechosas y fortalecemos la protección base.",
+    "image": "https://images.unsplash.com/photo-1774853107769-c80031c15220?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Oficina moderna y ordenada con computador portátil, monitor y luz natural junto a plantas verdes",
+    "priceCLP": 20000,
+    "priceNote": "En casos de ransomware con cifrado activo, priorizamos diagnóstico y rescate de archivos.",
+    "estimatedTime": "2 – 4 h",
+    "warranty": "30 días de verificación preventiva",
+    "modality": "Taller o Remoto",
+    "featured": false,
+    "includes": [
+      "Escaneo profundo multicapa de archivos, tareas programadas y registro",
+      "Eliminación de adware, barras intrusivas y extensiones maliciosas en navegadores",
+      "Restauración de DNS, archivo hosts y políticas de seguridad alteradas",
+      "Configuración de Windows Defender y buenas prácticas de contraseñas",
+      "Verificación de integridad de archivos de sistema"
+    ],
+    "symptoms": [
+      "Publicidad invasiva o redirecciones extrañas al buscar en internet",
+      "Programas desconocidos instalados sin tu autorización",
+      "Alertas falsas de seguridad o antivirus desactivado solo",
+      "Ventilador acelerado incluso sin programas abiertos (posible minero)"
+    ],
+    "recommendations": [
+      "Tras una infección grave, recomendamos cambiar contraseñas de correo y banca desde un equipo limpio."
+    ],
+    "relatedSlugs": [
+      "optimizacion-rendimiento",
+      "formateo-windows",
+      "respaldo-migracion-datos"
+    ]
+  },
+  {
+    "id": "configuracion-redes-wifi",
+    "slug": "configuracion-redes-wifi",
+    "code": "ST-RS-02",
+    "title": "Configuración de Routers, Wi-Fi y Redes Locales",
+    "category": "redes-sistemas",
+    "summary": "Optimización de cobertura Wi-Fi, instalación de repetidores o sistemas mesh y diagnóstico de estabilidad de red.",
+    "description": "Mejoramos la calidad y seguridad de tu red doméstica o pequeña oficina. Analizamos interferencia de canales, configuramos bandas 2.4/5 GHz, cableado Ethernet y segmentación básica para teletrabajo sin cortes.",
+    "image": "https://images.unsplash.com/photo-1750711731797-25c3f2551ff8?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Switch de red Gigabit con cables Ethernet conectados sobre superficie de madera cálida",
+    "priceCLP": 20000,
+    "priceNote": "Mano de obra de configuración y diagnóstico; equipos de red adicionales aparte.",
+    "estimatedTime": "1.5 – 3 h",
+    "warranty": "60 días en configuración realizada",
+    "modality": "Domicilio / Taller",
+    "featured": false,
+    "includes": [
+      "Configuración inicial de routers, puntos de acceso o nodos Wi-Fi Mesh",
+      "Selección de canales con menor congestión y separación o ajuste de bandas",
+      "Fortalecimiento de seguridad Wi-Fi (WPA2/WPA3) y red separada para invitados",
+      "Pruebas de velocidad, latencia y estabilidad en distintas habitaciones",
+      "Verificación de puertos Ethernet y tarjetas de red en computadores"
+    ],
+    "symptoms": [
+      "Microcortes constantes en videollamadas o clases en línea",
+      "Zonas de la casa u oficina donde la señal Wi-Fi llega muy débil",
+      "Velocidad contratada mucho mayor a la que recibe el equipo",
+      "Conflictos de IP o dispositivos que no logran conectarse al router"
+    ],
+    "recommendations": [
+      "Para escritorios fijos o televisores, una conexión Ethernet directa siempre reduce latencia."
+    ],
+    "relatedSlugs": [
+      "instalacion-impresoras-red",
+      "eliminacion-virus-malware"
+    ]
+  },
+  {
+    "id": "respaldo-migracion-datos",
+    "slug": "respaldo-migracion-datos",
+    "code": "ST-RS-03",
+    "title": "Respaldo Seguro y Clonación de Discos",
+    "category": "redes-sistemas",
+    "summary": "Copia verificada de documentos, fotografías y migración ordenada hacia un equipo nuevo o unidad SSD.",
+    "description": "Protegemos tu información personal y laboral con verificación de integridad antes de formatear o renovar tu equipo. También realizamos clonación sector por sector cuando deseas conservar tu sistema exacto en un disco más rápido.",
+    "image": "https://images.unsplash.com/photo-1756142752564-586c77618757?auto=format&fit=crop&w=960&q=80",
+    "imageAlt": "Unidad SSD portátil conectada mediante cable USB-C a un notebook sobre mesa de madera",
+    "priceCLP": 22000,
+    "priceNote": "Hasta 500 GB de datos en unidad externa provista por el cliente o nuevo SSD.",
+    "estimatedTime": "3 – 6 h",
+    "warranty": "Confidencialidad total y verificación de archivos restaurados",
+    "modality": "Taller",
+    "featured": false,
+    "includes": [
+      "Inventario previo de carpetas críticas (Documentos, Escritorio, Fotos, Correos)",
+      "Transferencia verificada con chequeo de integridad y estructura ordenada",
+      "Clonación de particiones y ajuste de arranque cuando se migra a SSD",
+      "Validación de apertura de archivos antes de borrar la unidad original",
+      "Eliminación segura de respaldos temporales de taller al finalizar la entrega"
+    ],
+    "symptoms": [
+      "El sistema operativo no inicia pero necesitas rescatar tus archivos",
+      "Vas a cambiar de notebook y quieres llevar toda tu información ordenada",
+      "El disco antiguo muestra alertas S.M.A.R.T. o lentitud extrema al copiar",
+      "Necesitas formatear sin riesgo de perder tesis, fotos o respaldos laborales"
+    ],
+    "recommendations": [
+      "Si sospechas falla física en el disco, evita insistir en encender el equipo y acude cuanto antes."
+    ],
+    "relatedSlugs": [
+      "cambio-ssd-ram",
+      "formateo-windows",
+      "diagnostico-integral-hardware"
+    ]
+  }
+]

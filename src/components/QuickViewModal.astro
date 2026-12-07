@@ -1,0 +1,214 @@
+---
+/**
+ * Modal nativo accesible (<dialog>) para vista rápida de cualquier servicio del catálogo.
+ * Se alimenta dinámicamente desde los atributos estructurados de cada ServiceCard.
+ */
+---
+
+<dialog
+  id="service-quickview-modal"
+  aria-labelledby="qv-title"
+  class="m-auto w-11/12 max-w-2xl rounded-xl border border-border bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/40 backdrop:backdrop-blur-xs"
+>
+  <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="qv-code" class="font-mono text-xs font-medium text-accent-strong">ST-00</span>
+        <span
+          id="qv-category"
+          class="rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-muted"
+        >
+          Categoría
+        </span>
+      </div>
+      <h2 id="qv-title" class="mt-2 text-lg font-semibold text-ink sm:text-xl">
+        Vista rápida del servicio
+      </h2>
+    </div>
+
+    <button
+      type="button"
+      id="qv-close-btn"
+      aria-label="Cerrar vista rápida"
+      class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-paper text-ink-muted hover:border-accent-border hover:text-ink"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="max-h-112 overflow-y-auto px-5 py-5 sm:px-6">
+    <div
+      id="qv-image-box"
+      class="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-linear-to-br from-surface-subtle via-paper to-accent-soft"
+    >
+      <img
+        id="qv-image"
+        src=""
+        alt=""
+        referrerpolicy="no-referrer"
+        class="h-full w-full object-cover saturate-85 contrast-95 dark:brightness-90 dark:saturate-80"
+      />
+    </div>
+
+    <p id="qv-summary" class="mt-4 text-sm leading-relaxed text-ink-muted"></p>
+
+    <dl class="mt-5 grid grid-cols-1 gap-3 rounded-lg border border-border bg-paper p-4 text-xs sm:grid-cols-3">
+      <div>
+        <dt class="font-mono text-ink-muted">Valor referencial</dt>
+        <dd id="qv-price" class="mt-1 font-mono text-base font-semibold text-ink">—</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-ink-muted">Tiempo estimado</dt>
+        <dd id="qv-time" class="mt-1 font-mono text-sm font-medium text-ink">—</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-ink-muted">Modalidad</dt>
+        <dd id="qv-modality" class="mt-1 font-mono text-sm font-medium text-ink">—</dd>
+      </div>
+    </dl>
+
+    <div class="mt-5">
+      <h3 class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+        Qué incluye principalmente
+      </h3>
+      <ul id="qv-includes" class="mt-3 space-y-2 text-sm text-ink"></ul>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2.5 border-t border-border bg-surface-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+    <a
+      id="qv-detail-link"
+      href="#"
+      class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-ink no-underline hover:border-accent-border hover:text-accent-strong"
+    >
+      Abrir ficha completa
+    </a>
+    <a
+      id="qv-contact-link"
+      href="#"
+      class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-strong px-5 py-2 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+    >
+      Solicitar este servicio
+    </a>
+  </div>
+</dialog>
+
+<script>
+  const modal = document.getElementById('service-quickview-modal') as HTMLDialogElement | null;
+  const closeBtn = document.getElementById('qv-close-btn');
+  const codeEl = document.getElementById('qv-code');
+  const categoryEl = document.getElementById('qv-category');
+  const titleEl = document.getElementById('qv-title');
+  const imageEl = document.getElementById('qv-image') as HTMLImageElement | null;
+  const summaryEl = document.getElementById('qv-summary');
+  const priceEl = document.getElementById('qv-price');
+  const timeEl = document.getElementById('qv-time');
+  const modalityEl = document.getElementById('qv-modality');
+  const includesEl = document.getElementById('qv-includes');
+  const detailLink = document.getElementById('qv-detail-link') as HTMLAnchorElement | null;
+  const contactLink = document.getElementById('qv-contact-link') as HTMLAnchorElement | null;
+
+  let lastTrigger: HTMLElement | null = null;
+
+  function openQuickView(trigger: HTMLElement) {
+    if (!modal) return;
+    lastTrigger = trigger;
+
+    const code = trigger.dataset.qvCode || 'ST-00';
+    const category = trigger.dataset.qvCategory || 'Servicio';
+    const title = trigger.dataset.qvTitle || 'Servicio técnico';
+    const summary = trigger.dataset.qvSummary || '';
+    const price = trigger.dataset.qvPrice || 'A evaluar';
+    const time = trigger.dataset.qvTime || 'A confirmar';
+    const modality = trigger.dataset.qvModality || 'Taller';
+    const image = trigger.dataset.qvImage || '';
+    const imageAlt = trigger.dataset.qvImageAlt || title;
+    const detailHref = trigger.dataset.detailHref || '#';
+    const contactHref = trigger.dataset.contactHref || '#';
+
+    let includes: string[] = [];
+    try {
+      includes = JSON.parse(trigger.dataset.qvIncludes || '[]');
+    } catch {
+      includes = [];
+    }
+
+    if (codeEl) codeEl.textContent = code;
+    if (categoryEl) categoryEl.textContent = category;
+    if (titleEl) titleEl.textContent = title;
+    if (summaryEl) summaryEl.textContent = summary;
+    if (priceEl) priceEl.textContent = price;
+    if (timeEl) timeEl.textContent = time;
+    if (modalityEl) modalityEl.textContent = modality;
+
+    if (imageEl) {
+      if (image) {
+        imageEl.src = image;
+        imageEl.alt = imageAlt;
+        imageEl.classList.remove('hidden');
+      } else {
+        imageEl.removeAttribute('src');
+        imageEl.classList.add('hidden');
+      }
+    }
+
+    if (includesEl) {
+      includesEl.replaceChildren();
+      includes.slice(0, 5).forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5';
+        const bullet = document.createElement('span');
+        bullet.className = 'mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent';
+        bullet.setAttribute('aria-hidden', 'true');
+        const text = document.createElement('span');
+        text.textContent = item;
+        li.append(bullet, text);
+        includesEl.append(li);
+      });
+    }
+
+    if (detailLink) detailLink.href = detailHref;
+    if (contactLink) contactLink.href = contactHref;
+
+    if (typeof modal.showModal === 'function') {
+      modal.showModal();
+    } else {
+      modal.setAttribute('open', '');
+    }
+    closeBtn?.focus();
+  }
+
+  function closeQuickView() {
+    if (!modal) return;
+    if (typeof modal.close === 'function') {
+      modal.close();
+    } else {
+      modal.removeAttribute('open');
+    }
+    lastTrigger?.focus();
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    const trigger = target?.closest<HTMLElement>('[data-quickview-trigger]');
+    if (trigger) {
+      event.preventDefault();
+      openQuickView(trigger);
+    }
+  });
+
+  closeBtn?.addEventListener('click', closeQuickView);
+
+  // Cerrar haciendo clic sobre el fondo del dialog
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      closeQuickView();
+    }
+  });
+
+  modal?.addEventListener('cancel', () => {
+    lastTrigger?.focus();
+  });
+</script>

@@ -1,0 +1,66 @@
+---
+import { withBase } from '../lib/paths';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  breadcrumbs?: BreadcrumbItem[];
+  meta?: string;
+}
+
+const { eyebrow, title, description, breadcrumbs = [], meta } = Astro.props;
+---
+
+<section class="border-b border-border bg-surface-subtle/60">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    {breadcrumbs.length > 0 && (
+      <nav aria-label="Ruta de navegación" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+          {breadcrumbs.map((crumb, index) => {
+            const isLast = index === breadcrumbs.length - 1;
+            return (
+              <li class="inline-flex items-center gap-2">
+                {crumb.href && !isLast ? (
+                  <a href={withBase(crumb.href)} class="text-ink-muted no-underline hover:text-accent-strong">
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span class="text-ink" aria-current={isLast ? 'page' : undefined}>
+                    {crumb.label}
+                  </span>
+                )}
+                {!isLast && <span aria-hidden="true">/</span>}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+    )}
+
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl min-w-0">
+        <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+          {eyebrow}
+        </p>
+        <h1 class="mt-2.5 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          {title}
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
+          {description}
+        </p>
+      </div>
+
+      {meta && (
+        <p class="shrink-0 font-mono text-xs text-ink-muted lg:text-right">
+          {meta}
+        </p>
+      )}
+    </div>
+  </div>
+</section>

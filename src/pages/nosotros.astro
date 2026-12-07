@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EditorialImage from '../components/EditorialImage.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { withBase } from '../lib/paths';
+
+const WORKSHOP_FAQS = [
+  {
+    code: 'FAQ-01',
+    question: '¿El valor del diagnóstico se cobra si decido reparar mi equipo?',
+    answer:
+      'No. El diagnóstico integral ($10.000) se abona íntegramente al valor final si apruebas la reparación o mantenimiento propuesto en nuestro taller.'
+  },
+  {
+    code: 'FAQ-02',
+    question: '¿Qué pasa con mis documentos, fotos y cuentas durante un servicio?',
+    answer:
+      'Nunca accedemos a archivos personales sin autorización explícita. Cuando el trabajo implica formateo o migración de disco, primero realizamos un respaldo verificado y eliminamos las copias temporales al confirmar la entrega.'
+  },
+  {
+    code: 'FAQ-03',
+    question: '¿Cuánto demora normalmente una limpieza térmica o actualización a SSD?',
+    answer:
+      'Los mantenimientos preventivos, limpiezas internas y cambios de SSD/RAM suelen entregarse dentro del mismo día (2 a 4 horas). Reparaciones con pedido de repuesto específico se coordinan en 24 a 48 horas.'
+  },
+  {
+    code: 'FAQ-04',
+    question: '¿Puedo llevar mis propios componentes (RAM, SSD o piezas de PC)?',
+    answer:
+      'Sí. Antes de instalar verificamos compatibilidad física y eléctrica con tu placa madre, realizamos el montaje antiestático y entregamos pruebas de estabilidad con garantía sobre nuestra mano de obra.'
+  },
+  {
+    code: 'FAQ-05',
+    question: '¿Ofrecen asistencia remota para problemas de software o red?',
+    answer:
+      'Sí. Servicios como optimización del sistema, limpieza de adware o configuración de impresoras y redes pueden evaluarse o resolverse de forma remota coordinada previa reserva.'
+  }
+];
+
+const WORKSHOP_PHOTOS = [
+  {
+    src: 'https://images.unsplash.com/photo-1645377208970-1490c65ad7c6?auto=format&fit=crop&w=1080&q=80',
+    alt: 'Estación de trabajo limpia con monitor externo, notebook en soporte y periféricos minimalistas',
+    caption: '01 · Entorno ordenado para diagnóstico y pruebas de estabilidad'
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1531668383211-64743e924c66?auto=format&fit=crop&w=1080&q=80',
+    alt: 'Cableado electrónico etiquetado con precisión y placa de conexiones limpia',
+    caption: '02 · Precisión documental y trazabilidad en cada intervención'
+  }
+];
+
+const workflow = [
+  {
+    code: 'ETAPA 01',
+    title: 'Recepción documentada',
+    duration: '15 min',
+    description:
+      'Registramos el modelo, estado físico, accesorios entregados y síntomas reportados para evitar malentendidos desde el minuto uno.'
+  },
+  {
+    code: 'ETAPA 02',
+    title: 'Diagnóstico y presupuesto cerrado',
+    duration: 'Hasta 24 h',
+    description:
+      'Aislamos la causa real del problema y te enviamos un informe breve con las opciones disponibles. Ninguna reparación comienza sin tu aprobación.'
+  },
+  {
+    code: 'ETAPA 03',
+    title: 'Intervención metódica',
+    duration: 'Según ficha',
+    description:
+      'Trabajamos en banco limpio con protección ESD, insumos de calidad comprobada y pruebas de temperatura, energía o conectividad.'
+  },
+  {
+    code: 'ETAPA 04',
+    title: 'Entrega verificada y garantía',
+    duration: 'Hasta 90 días',
+    description:
+      'Validamos el equipo contigo al momento de la entrega y adjuntamos recomendaciones simples para prolongar su vida útil.'
+  }
+];
+
+const warranties = [
+  {
+    code: 'GAR-01',
+    scope: 'Mano de obra en mantenimiento y ensamblaje',
+    term: '90 días',
+    detail: 'Cubre limpieza térmica, montaje de componentes (RAM, SSD, fuentes) y armado completo.'
+  },
+  {
+    code: 'GAR-02',
+    scope: 'Instalación de sistemas operativos',
+    term: '90 días',
+    detail: 'Cubre estabilidad de controladores instalados y arranque del sistema bajo uso normal.'
+  },
+  {
+    code: 'GAR-03',
+    scope: 'Impresoras y configuración de redes',
+    term: '30 – 60 días',
+    detail: 'Respaldo sobre limpieza de cabezales, alineación y estabilidad de configuración local.'
+  },
+  {
+    code: 'GAR-04',
+    scope: 'Privacidad y resguardo de datos',
+    term: 'Permanente',
+    detail: 'Nunca exploramos archivos personales; los respaldos temporales se eliminan al confirmar entrega.'
+  }
+];
+---
+
+<BaseLayout
+  title="Metodología y Garantías"
+  description="Conoce cómo trabaja Seijaku Tech: procesos ordenados, diagnósticos transparentes, cuidado de datos y garantías claras por escrito."
+>
+  <PageHeader
+    eyebrow="Sobre el taller"
+    title="Metodología serena y garantías claras"
+    description="Creemos que reparar un equipo no debería generar incertidumbre. Por eso documentamos cada etapa, hablamos en lenguaje claro y respaldamos nuestro trabajo."
+    breadcrumbs={[
+      { label: 'Inicio', href: '/' },
+      { label: 'Nosotros' }
+    ]}
+    meta="Protocolo Seijaku Tech · v2.0"
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+    <!-- Registro visual del entorno de trabajo -->
+    <div class="mb-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {WORKSHOP_PHOTOS.map((photo) => (
+        <figure class="m-0">
+          <EditorialImage
+            src={photo.src}
+            alt={photo.alt}
+            ratio="video"
+            fallbackLabel="Seijaku Tech"
+          />
+          <figcaption class="mt-2.5 font-mono text-xs text-ink-muted">
+            {photo.caption}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <!-- Etapas de trabajo -->
+    <div>
+      <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+        01 · Flujo de taller
+      </p>
+      <h2 class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
+        Cuatro etapas sin pasos ocultos
+      </h2>
+
+      <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+        {workflow.map((step) => (
+          <article class="rounded-xl border border-border bg-surface p-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-accent-strong">{step.code}</span>
+              <span class="rounded-md bg-surface-subtle px-2.5 py-0.5 font-mono text-xs text-ink-muted">
+                {step.duration}
+              </span>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-ink">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{step.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Garantías transparentes -->
+    <div class="mt-16 border-t border-border pt-14">
+      <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+        02 · Compromisos verificables
+      </p>
+      <h2 class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
+        Política de garantías transparentes
+      </h2>
+
+      <div class="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+        {warranties.map((item) => (
+          <div class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-12 sm:items-center sm:p-6">
+            <div class="sm:col-span-2">
+              <span class="font-mono text-xs font-medium text-accent-strong">{item.code}</span>
+            </div>
+            <div class="sm:col-span-4">
+              <h3 class="text-sm font-semibold text-ink">{item.scope}</h3>
+            </div>
+            <div class="sm:col-span-2">
+              <span class="inline-block rounded-md border border-accent-border bg-accent-soft px-2.5 py-0.5 font-mono text-xs font-medium text-accent-strong">
+                {item.term}
+              </span>
+            </div>
+            <div class="sm:col-span-4">
+              <p class="m-0 text-sm text-ink-muted">{item.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Secciones colapsables de Preguntas Frecuentes -->
+    <div class="mt-16 border-t border-border pt-14">
+      <FaqAccordion
+        eyebrow="03 · Preguntas frecuentes"
+        title="Dudas habituales sobre taller y garantías"
+        items={WORKSHOP_FAQS}
+      />
+    </div>
+
+    <!-- Cierre editorial -->
+    <div class="mt-16 rounded-xl border border-border bg-surface-subtle p-6 sm:p-8">
+      <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="text-xl font-semibold text-ink">¿Listo para evaluar tu equipo con tranquilidad?</h2>
+          <p class="mt-2 mb-0 text-sm text-ink-muted">
+            Revisa nuestras fichas técnicas o escríbenos directamente para coordinar recepción o asistencia remota.
+          </p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row sm:shrink-0">
+          <a
+            href={withBase('/servicios')}
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-ink no-underline hover:border-accent-border hover:text-accent-strong"
+          >
+            Ver catálogo
+          </a>
+          <a
+            href={withBase('/contacto')}
+            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-strong px-5 py-2.5 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+          >
+            Ir a contacto
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

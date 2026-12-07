@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout
+  title="Página no encontrada (404)"
+  description="La ficha o sección solicitada no está disponible en el archivo técnico de Seijaku Tech."
+>
+  <section class="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
+    <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+      Error 404 · Registro no encontrado
+    </p>
+    <h1 class="mt-3 text-3xl font-semibold text-ink sm:text-4xl">
+      No encontramos esta página en el catálogo
+    </h1>
+    <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-muted">
+      Es posible que el enlace haya cambiado o que la ficha técnica haya sido movida. Puedes volver al inicio o explorar todos los servicios activos.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a
+        href={withBase('/')}
+        class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-strong px-5 py-2.5 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+      >
+        Ir al inicio
+      </a>
+      <a
+        href={withBase('/servicios')}
+        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-ink no-underline hover:border-accent-border hover:text-accent-strong"
+      >
+        Explorar servicios
+      </a>
+    </div>
+  </section>
+</BaseLayout>

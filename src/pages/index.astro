@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import EditorialImage from '../components/EditorialImage.astro';
+import EditorialCarousel from '../components/EditorialCarousel.astro';
+import { withBase } from '../lib/paths';
+import { CATEGORIES, SITE_CONTACT, formatCLP } from '../lib/catalog';
+
+const HERO_PHOTO = {
+  src: 'https://images.unsplash.com/photo-1750337684539-0c58aa348a8b?auto=format&fit=crop&w=1200&q=80',
+  alt: 'Escritorio minimalista ordenado con notebook y plantas verdes bajo luz natural cálida'
+};
+
+const allServices = await getCollection('servicios');
+const allIssues = await getCollection('fallas');
+
+const featuredServices = allServices
+  .filter((entry) => entry.data.featured)
+  .slice(0, 6);
+
+const categoryCounts = Object.fromEntries(
+  CATEGORIES.map((cat) => [
+    cat.id,
+    allServices.filter((s) => s.data.category === cat.id).length
+  ])
+);
+
+const minPrice = Math.min(...allServices.map((s) => s.data.priceCLP));
+
+const pillars = [
+  {
+    step: '01',
+    title: 'Diagnóstico previo por escrito',
+    body: 'Antes de intervenir un equipo entregamos la causa detectada, el alcance exacto y el valor cerrado.'
+  },
+  {
+    step: '02',
+    title: 'Respeto por tus datos',
+    body: 'Trabajamos con protocolos antiestáticos, respaldos verificados y confidencialidad estricta.'
+  },
+  {
+    step: '03',
+    title: 'Garantía documentada',
+    body: 'Cada intervención cuenta con respaldo de hasta 90 días en mano de obra y seguimiento posterior.'
+  }
+];
+---
+
+<BaseLayout
+  title="Seijaku Tech — Servicio Técnico Informático"
+  description="Servicio técnico informático minimalista y transparente. Reparación de notebooks, impresoras, redes y mantenimiento preventivo con presupuesto claro."
+>
+  <!-- Hero editorial -->
+  <section class="border-b border-border">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+        <div class="min-w-0 lg:col-span-7">
+          <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+            Seijaku Tech · Catálogo de Servicio Técnico
+          </p>
+          <h1 class="mt-4 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            Soporte técnico sereno, metódico y transparente.
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            Cuidamos notebooks, computadores de escritorio, impresoras y redes con diagnósticos claros,
+            precios visibles desde el inicio y cero tecnicismos innecesarios.
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a
+              href={withBase('/servicios')}
+              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-strong px-5 py-2.5 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+            >
+              <span>Explorar catálogo</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a
+              href={withBase('/diagnostico')}
+              class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-ink no-underline hover:border-accent-border hover:text-accent-strong"
+            >
+              Guía de diagnóstico interactiva
+            </a>
+          </div>
+        </div>
+
+        <!-- Fotografía editorial + ficha resumen de taller -->
+        <aside class="space-y-4 lg:col-span-5">
+          <figure class="m-0">
+            <EditorialImage
+              src={HERO_PHOTO.src}
+              alt={HERO_PHOTO.alt}
+              ratio="video"
+              priority={true}
+              fallbackLabel="Seijaku Tech · Taller"
+            />
+          </figure>
+
+          <div class="rounded-xl border border-border bg-surface p-5">
+            <div class="flex items-center justify-between border-b border-border pb-3">
+              <span class="font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+                Índice de taller
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-xs text-accent-strong">
+                <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+                Recepción activa
+              </span>
+            </div>
+
+            <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+              <div>
+                <dt class="text-ink-muted">Servicios</dt>
+                <dd class="mt-0.5 font-mono text-sm font-medium text-ink">{allServices.length} fichas</dd>
+              </div>
+              <div>
+                <dt class="text-ink-muted">Diagnósticos</dt>
+                <dd class="mt-0.5 font-mono text-sm font-medium text-ink">{allIssues.length} guías (DX)</dd>
+              </div>
+              <div>
+                <dt class="text-ink-muted">Evaluación desde</dt>
+                <dd class="mt-0.5 font-mono text-sm font-medium text-ink">{formatCLP(minPrice)}</dd>
+              </div>
+              <div>
+                <dt class="text-ink-muted">Garantía</dt>
+                <dd class="mt-0.5 font-mono text-sm font-medium text-ink">Hasta 90 días</dd>
+              </div>
+            </dl>
+
+            <p class="mt-3 mb-0 border-t border-border pt-3 font-mono text-xs text-ink-muted">
+              {SITE_CONTACT.hours}
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Acceso rápido por categoría -->
+  <section aria-labelledby="heading-categorias" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+          01 · Áreas de atención
+        </p>
+        <h2 id="heading-categorias" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
+          Acceso directo por categoría
+        </h2>
+      </div>
+      <a
+        href={withBase('/servicios')}
+        class="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-accent-strong no-underline hover:underline"
+      >
+        <span>Ver catálogo completo</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {CATEGORIES.map((category) => (
+        <a
+          href={withBase(`/servicios?categoria=${category.id}`)}
+          class="group flex flex-col justify-between rounded-xl border border-border bg-surface p-5 no-underline transition-colors hover:border-accent-border"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-ink-muted">{category.code}</span>
+              <span class="rounded-md bg-surface-subtle px-2 py-0.5 font-mono text-xs text-ink-muted">
+                {categoryCounts[category.id] ?? 0} servicios
+              </span>
+            </div>
+            <h3 class="mt-4 text-base font-semibold text-ink group-hover:text-accent-strong">
+              {category.label}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+              {category.description}
+            </p>
+          </div>
+          <span class="mt-5 font-mono text-xs font-medium text-accent-strong">
+            Filtrar categoría →
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Servicios destacados -->
+  <section aria-labelledby="heading-destacados" class="border-y border-border bg-surface-subtle/60">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+            02 · Selección frecuente
+          </p>
+          <h2 id="heading-destacados" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
+            Servicios destacados del archivo
+          </h2>
+        </div>
+        <a
+          href={withBase('/servicios')}
+          class="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-accent-strong no-underline hover:underline"
+        >
+          <span>Explorar los {allServices.length} servicios</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {featuredServices.map(({ data }) => (
+          <ServiceCard
+            slug={data.slug}
+            code={data.code}
+            title={data.title}
+            category={data.category}
+            summary={data.summary}
+            image={data.image}
+            imageAlt={data.imageAlt}
+            priceCLP={data.priceCLP}
+            estimatedTime={data.estimatedTime}
+            modality={data.modality}
+            symptoms={data.symptoms}
+            includes={data.includes}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Carrusel editorial de casos del taller -->
+  <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+    <EditorialCarousel />
+  </section>
+
+  <!-- Metodología serena -->
+  <section aria-labelledby="heading-metodologia" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+          03 · Forma de trabajo
+        </p>
+        <h2 id="heading-metodologia" class="mt-2 text-2xl font-semibold text-ink sm:text-3xl">
+          Calma técnica en cada paso
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+          <em>Seijaku</em> significa serenidad en medio del movimiento. Aplicamos esa idea al soporte
+          informático: procesos ordenados, comunicación clara y reparaciones duraderas.
+        </p>
+        <a
+          href={withBase('/nosotros')}
+          class="mt-5 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-accent-strong no-underline hover:underline"
+        >
+          <span>Conocer metodología y garantías</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-8">
+        {pillars.map((pillar) => (
+          <article class="rounded-xl border border-border bg-surface p-5">
+            <span class="font-mono text-xs font-medium text-accent-strong">{pillar.step}</span>
+            <h3 class="mt-3 text-base font-semibold text-ink">{pillar.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{pillar.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Banner final hacia diagnóstico o contacto -->
+    <div class="mt-16 rounded-xl border border-border bg-surface p-6 sm:p-8">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <p class="m-0 font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+            ¿No sabes qué servicio necesita tu equipo?
+          </p>
+          <h2 class="mt-2 text-xl font-semibold text-ink sm:text-2xl">
+            Usa la guía de diagnóstico preliminar en menos de un minuto
+          </h2>
+          <p class="mt-2 mb-0 text-sm text-ink-muted">
+            Selecciona los síntomas que presenta tu notebook, PC o impresora para obtener un rango estimado y los servicios recomendados.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:shrink-0">
+          <a
+            href={withBase('/diagnostico')}
+            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-strong px-5 py-2.5 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+          >
+            Abrir diagnóstico
+          </a>
+          <a
+            href={withBase('/contacto')}
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-paper px-5 py-2.5 text-sm font-medium text-ink no-underline hover:border-accent-border hover:text-accent-strong"
+          >
+            Escribir al taller
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

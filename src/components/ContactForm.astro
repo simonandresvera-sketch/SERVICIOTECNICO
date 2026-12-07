@@ -1,0 +1,263 @@
+---
+import { SITE_CONTACT } from '../lib/catalog';
+
+interface ServiceOption {
+  slug: string;
+  code: string;
+  title: string;
+}
+
+interface Props {
+  services: ServiceOption[];
+}
+
+const { services } = Astro.props;
+---
+
+<div class="rounded-xl border border-border bg-surface p-6 sm:p-8">
+  <div class="border-b border-border pb-5">
+    <p class="m-0 font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+      Formulario de evaluación
+    </p>
+    <h2 class="mt-2 text-2xl font-semibold text-ink">Cuéntanos qué necesita tu equipo</h2>
+    <p class="mt-2 text-sm text-ink-muted">
+      Te responderemos con disponibilidad de taller, tiempos estimados y un rango transparente antes de intervenir el equipo.
+    </p>
+  </div>
+
+  <form id="contact-request-form" class="mt-6 space-y-5" novalidate>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div>
+        <label for="cf-name" class="block text-sm font-medium text-ink">
+          Nombre completo <span class="text-accent-strong" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="cf-name"
+          name="name"
+          type="text"
+          required
+          autocomplete="name"
+          placeholder="Ej. Camila Rojas"
+          class="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-strong focus:bg-surface focus:outline-none"
+        />
+        <p id="cf-name-error" class="mt-1 hidden text-xs text-status-alert-text" role="alert"></p>
+      </div>
+
+      <div>
+        <label for="cf-email" class="block text-sm font-medium text-ink">
+          Correo electrónico <span class="text-accent-strong" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="cf-email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="nombre@correo.cl"
+          class="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-strong focus:bg-surface focus:outline-none"
+        />
+        <p id="cf-email-error" class="mt-1 hidden text-xs text-status-alert-text" role="alert"></p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div>
+        <label for="cf-device" class="block text-sm font-medium text-ink">
+          Tipo de equipo
+        </label>
+        <select
+          id="cf-device"
+          name="device"
+          class="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-accent-strong focus:bg-surface focus:outline-none"
+        >
+          <option value="Notebook">Notebook</option>
+          <option value="PC de escritorio">PC de escritorio</option>
+          <option value="Impresora">Impresora / Multifuncional</option>
+          <option value="Router / Red">Router o red Wi-Fi</option>
+          <option value="Otro">Otro equipo</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="cf-service" class="block text-sm font-medium text-ink">
+          Servicio de interés
+        </label>
+        <select
+          id="cf-service"
+          name="service"
+          class="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-accent-strong focus:bg-surface focus:outline-none"
+        >
+          <option value="Evaluación general">Evaluación general (no estoy seguro)</option>
+          {services.map((service) => (
+            <option value={service.title}>
+              {service.code} — {service.title}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="cf-message" class="block text-sm font-medium text-ink">
+        Síntomas o detalles del equipo <span class="text-accent-strong" aria-hidden="true">*</span>
+      </label>
+      <textarea
+        id="cf-message"
+        name="message"
+        rows="4"
+        required
+        placeholder="Indica modelo aproximado, qué ocurre y si necesitas respaldo previo de archivos."
+        class="mt-1.5 w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent-strong focus:bg-surface focus:outline-none"
+      ></textarea>
+      <p id="cf-message-error" class="mt-1 hidden text-xs text-status-alert-text" role="alert"></p>
+    </div>
+
+    <div class="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <p class="m-0 font-mono text-xs text-ink-muted">
+        Respuesta habitual dentro del mismo día hábil.
+      </p>
+      <button
+        type="submit"
+        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-accent-strong px-6 py-2.5 text-sm font-medium text-on-accent hover:bg-accent"
+      >
+        Preparar solicitud
+      </button>
+    </div>
+  </form>
+
+  <div
+    id="cf-confirmation"
+    role="status"
+    aria-live="polite"
+    class="mt-6 hidden rounded-xl border border-accent-border bg-accent-soft p-5"
+  >
+    <p class="m-0 font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+      Solicitud lista para envío
+    </p>
+    <h3 class="mt-1.5 text-lg font-semibold text-ink">Resumen generado correctamente</h3>
+    <p id="cf-summary-text" class="mt-2 text-sm leading-relaxed text-ink"></p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <a
+        id="cf-whatsapp-link"
+        href={SITE_CONTACT.whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+      >
+        Enviar por WhatsApp
+      </a>
+      <a
+        id="cf-email-link"
+        href={SITE_CONTACT.emailHref}
+        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-accent-border bg-surface px-4 py-2 text-sm font-medium text-accent-strong no-underline hover:bg-paper"
+      >
+        Enviar por correo
+      </a>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ whatsappBase: SITE_CONTACT.whatsappHref, contactEmail: SITE_CONTACT.email }}>
+  const form = document.getElementById('contact-request-form');
+  const nameInput = document.getElementById('cf-name');
+  const emailInput = document.getElementById('cf-email');
+  const deviceSelect = document.getElementById('cf-device');
+  const serviceSelect = document.getElementById('cf-service');
+  const messageInput = document.getElementById('cf-message');
+
+  const nameError = document.getElementById('cf-name-error');
+  const emailError = document.getElementById('cf-email-error');
+  const messageError = document.getElementById('cf-message-error');
+
+  const confirmation = document.getElementById('cf-confirmation');
+  const summaryText = document.getElementById('cf-summary-text');
+  const whatsappLink = document.getElementById('cf-whatsapp-link');
+  const emailLink = document.getElementById('cf-email-link');
+
+  // Preselección automática cuando el usuario llega desde /servicios/[slug] o /diagnostico
+  const params = new URLSearchParams(window.location.search);
+  const preselectedService = params.get('servicio');
+  const preselectedIssue = params.get('falla');
+
+  if (preselectedService && serviceSelect instanceof HTMLSelectElement) {
+    const match = Array.from(serviceSelect.options).find(
+      (opt) => opt.value.toLowerCase() === preselectedService.toLowerCase()
+    );
+    if (match) serviceSelect.value = match.value;
+  }
+
+  if (preselectedIssue && messageInput instanceof HTMLTextAreaElement && !messageInput.value) {
+    messageInput.value = `Códigos de diagnóstico preliminar seleccionados: ${preselectedIssue}. `;
+  }
+
+  function setFieldError(el, msg) {
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    } else {
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (
+      !(nameInput instanceof HTMLInputElement) ||
+      !(emailInput instanceof HTMLInputElement) ||
+      !(deviceSelect instanceof HTMLSelectElement) ||
+      !(serviceSelect instanceof HTMLSelectElement) ||
+      !(messageInput instanceof HTMLTextAreaElement)
+    ) {
+      return;
+    }
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const message = messageInput.value.trim();
+
+    let valid = true;
+
+    if (name.length < 2) {
+      setFieldError(nameError, 'Ingresa tu nombre para poder dirigir la respuesta.');
+      valid = false;
+    } else {
+      setFieldError(nameError, '');
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFieldError(emailError, 'Ingresa un correo electrónico válido.');
+      valid = false;
+    } else {
+      setFieldError(emailError, '');
+    }
+
+    if (message.length < 10) {
+      setFieldError(messageError, 'Describe brevemente el síntoma o modelo (al menos 10 caracteres).');
+      valid = false;
+    } else {
+      setFieldError(messageError, '');
+    }
+
+    if (!valid) {
+      confirmation?.classList.add('hidden');
+      return;
+    }
+
+    const composed = `Hola Seijaku Tech, soy ${name} (${email}). Equipo: ${deviceSelect.value}. Servicio de interés: ${serviceSelect.value}. Detalle: ${message}`;
+
+    if (summaryText) {
+      summaryText.textContent = `Preparamos tu ficha para "${serviceSelect.value}" (${deviceSelect.value}). Elige el canal directo que prefieras para enviarla de inmediato:`;
+    }
+    if (whatsappLink instanceof HTMLAnchorElement) {
+      whatsappLink.href = `${whatsappBase}?text=${encodeURIComponent(composed)}`;
+    }
+    if (emailLink instanceof HTMLAnchorElement) {
+      emailLink.href = `mailto:${contactEmail}?subject=${encodeURIComponent(`Evaluación técnica: ${serviceSelect.value}`)}&body=${encodeURIComponent(composed)}`;
+    }
+
+    confirmation?.classList.remove('hidden');
+    confirmation?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+</script>

@@ -1,0 +1,150 @@
+---
+import EditorialImage from './EditorialImage.astro';
+import { withBase } from '../lib/paths';
+import { formatCLP, getCategoryShortLabel, safeText } from '../lib/catalog';
+
+interface Props {
+  slug: string;
+  code: string;
+  title: string;
+  category: string;
+  summary: string;
+  image?: string;
+  imageAlt?: string;
+  priceCLP: number;
+  estimatedTime: string;
+  modality?: string;
+  symptoms?: string[];
+  includes?: string[];
+}
+
+const {
+  slug,
+  code,
+  title,
+  category,
+  summary,
+  image,
+  imageAlt,
+  priceCLP,
+  estimatedTime,
+  modality = 'Taller',
+  symptoms = [],
+  includes = []
+} = Astro.props;
+
+const categoryLabel = getCategoryShortLabel(category);
+const safeCode = safeText(code, 'ST-00');
+const safeTitle = safeText(title, 'Servicio técnico');
+const safeSummary = safeText(summary, 'Evaluación y soporte técnico especializado para tu equipo.');
+const formattedPrice = formatCLP(priceCLP);
+const safeTime = safeText(estimatedTime, 'A confirmar');
+const detailHref = withBase(`/servicios/${slug}`);
+const contactHref = withBase(`/contacto?servicio=${encodeURIComponent(safeTitle)}`);
+const searchIndex = [safeTitle, safeCode, categoryLabel, safeSummary, ...symptoms, ...includes]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  data-service-card
+  data-category={category}
+  data-price={priceCLP}
+  data-title={safeTitle.toLowerCase()}
+  data-search={searchIndex}
+  class="group flex min-w-0 flex-col justify-between rounded-xl border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-sm"
+>
+  <div class="min-w-0">
+    <a
+      href={detailHref}
+      tabindex="-1"
+      aria-hidden="true"
+      class="block"
+    >
+      <EditorialImage
+        src={image}
+        alt={safeText(imageAlt, safeTitle)}
+        ratio="4/3"
+        fallbackLabel={safeCode}
+      />
+    </a>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="font-mono text-xs text-ink-muted">{safeCode}</span>
+      <span class="rounded-md border border-border bg-surface-subtle px-2.5 py-0.5 font-mono text-xs text-ink-muted">
+        {categoryLabel}
+      </span>
+    </div>
+
+    <h3 class="mt-3 text-lg font-semibold leading-snug text-ink">
+      <a
+        href={detailHref}
+        class="text-ink no-underline group-hover:text-accent-strong"
+      >
+        {safeTitle}
+      </a>
+    </h3>
+
+    <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+      {safeSummary}
+    </p>
+  </div>
+
+  <div class="mt-6 border-t border-border pt-4">
+    <dl class="grid grid-cols-2 gap-3 text-xs">
+      <div class="min-w-0">
+        <dt class="font-mono text-ink-muted">Tiempo est.</dt>
+        <dd class="mt-0.5 font-mono font-medium text-ink">{safeTime}</dd>
+      </div>
+      <div class="min-w-0 text-right">
+        <dt class="font-mono text-ink-muted">Desde</dt>
+        <dd class="mt-0.5 font-mono text-sm font-medium text-ink">{formattedPrice}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-1">
+      <button
+        type="button"
+        data-quickview-trigger
+        data-qv-code={safeCode}
+        data-qv-category={categoryLabel}
+        data-qv-title={safeTitle}
+        data-qv-summary={safeSummary}
+        data-qv-price={formattedPrice}
+        data-qv-time={safeTime}
+        data-qv-modality={modality}
+        data-qv-image={image || ''}
+        data-qv-image-alt={safeText(imageAlt, safeTitle)}
+        data-qv-includes={JSON.stringify(includes)}
+        data-detail-href={detailHref}
+        data-contact-href={contactHref}
+        class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-paper px-2.5 py-1.5 font-mono text-xs text-ink-muted hover:border-accent-border hover:bg-accent-soft hover:text-accent-strong"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Vista rápida</span>
+      </button>
+
+      <a
+        href={detailHref}
+        class="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-accent-strong no-underline hover:underline"
+      >
+        <span>Ver ficha</span>
+        <svg
+          class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>

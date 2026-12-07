@@ -1,0 +1,200 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import EditorialImage from '../../components/EditorialImage.astro';
+import ServiceDetailTabs from '../../components/ServiceDetailTabs.astro';
+import { withBase } from '../../lib/paths';
+import { formatCLP, getCategoryLabel, safeList, safeText } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  const services = await getCollection('servicios');
+  return services.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { service: entry.data, allServices: services.map((s) => s.data) }
+  }));
+}
+
+const { service, allServices } = Astro.props;
+const allIssues = await getCollection('fallas');
+
+const categoryLabel = getCategoryLabel(service.category);
+const includesList = safeList(
+  service.includes,
+  'Evaluación técnica inicial y verificación funcional en taller.'
+);
+const symptomsList = safeList(
+  service.symptoms,
+  'Consulta con nuestro taller si tienes dudas sobre el comportamiento de tu equipo.'
+);
+const recommendationsList = safeList(
+  service.recommendations,
+  'Respalda información sensible antes de cualquier intervención o solicita respaldo previo en taller.'
+);
+
+// Servicios relacionados dinámicos con respaldo automático por misma categoría si faltan slugs
+const serviceBySlug = new Map(allServices.map((s) => [s.slug, s]));
+let relatedServices = (service.relatedSlugs ?? [])
+  .map((slug) => serviceBySlug.get(slug))
+  .filter((item): item is typeof service => Boolean(item && item.slug !== service.slug));
+
+if (relatedServices.length === 0) {
+  relatedServices = allServices
+    .filter((item) => item.category === service.category && item.slug !== service.slug)
+    .slice(0, 3);
+}
+
+// Fallas frecuentes asociadas dinámicamente a este servicio
+const associatedIssues = allIssues
+  .map((entry) => entry.data)
+  .filter((issue) => issue.recommendedServiceSlugs.includes(service.slug));
+
+const contactPrefillHref = withBase(
+  `/contacto?servicio=${encodeURIComponent(service.title)}`
+);
+---
+
+<BaseLayout
+  title={`${service.title} (${service.code})`}
+  description={service.summary}
+>
+  <PageHeader
+    eyebrow={`${service.code} · ${categoryLabel}`}
+    title={service.title}
+    description={service.summary}
+    breadcrumbs={[
+      { label: 'Inicio', href: '/' },
+      { label: 'Servicios', href: '/servicios' },
+      { label: service.code }
+    ]}
+    meta={`Modalidad: ${service.modality}`}
+  />
+
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+      <!-- Contenido editorial principal -->
+      <div class="min-w-0 space-y-10 lg:col-span-8">
+        <figure class="m-0">
+          <EditorialImage
+            src={service.image}
+            alt={safeText(service.imageAlt, service.title)}
+            ratio="video"
+            priority={true}
+            fallbackLabel={`${service.code} · ${categoryLabel}`}
+          />
+          <figcaption class="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-muted">
+            <span>{safeText(service.imageAlt, service.title)}</span>
+            <span>{service.code}</span>
+          </figcaption>
+        </figure>
+
+        <ServiceDetailTabs
+          description={safeText(service.description, service.summary)}
+          includes={includesList}
+          symptoms={symptomsList}
+          recommendations={recommendationsList}
+          warranty={safeText(service.warranty, '90 días sobre mano de obra')}
+          modality={service.modality}
+          associatedIssues={associatedIssues}
+        />
+      </div>
+
+      <!-- Barra lateral: Ficha técnica y acción -->
+      <aside class="rounded-xl border border-border bg-surface p-6 lg:sticky lg:top-24 lg:col-span-4">
+        <p class="m-0 font-mono text-xs font-medium tracking-wider text-ink-muted uppercase">
+          Ficha de referencia
+        </p>
+
+        <div class="mt-4 border-b border-border pb-5">
+          <p class="m-0 font-mono text-xs text-ink-muted">Valor referencial</p>
+          <p class="mt-1 mb-0 font-mono text-3xl font-semibold text-ink">
+            {formatCLP(service.priceCLP)}
+          </p>
+          <p class="mt-2 mb-0 text-xs leading-relaxed text-ink-muted">
+            {safeText(service.priceNote, 'Presupuesto final confirmado antes de realizar el trabajo.')}
+          </p>
+        </div>
+
+        <dl class="mt-4 divide-y divide-border text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+            <dt class="text-ink-muted">Código</dt>
+            <dd class="font-mono font-medium text-ink text-right">{service.code}</dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+            <dt class="text-ink-muted">Categoría</dt>
+            <dd class="font-medium text-ink text-right">{categoryLabel}</dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+            <dt class="text-ink-muted">Tiempo estimado</dt>
+            <dd class="font-mono font-medium text-ink text-right">{safeText(service.estimatedTime, 'A confirmar')}</dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+            <dt class="text-ink-muted">Modalidad</dt>
+            <dd class="font-medium text-ink text-right">{service.modality}</dd>
+          </div>
+          <div class="py-3">
+            <dt class="text-ink-muted">Garantía</dt>
+            <dd class="mt-1 text-ink">{safeText(service.warranty, '90 días sobre mano de obra')}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-6 flex flex-col gap-2.5">
+          <a
+            href={contactPrefillHref}
+            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent-strong px-4 py-2.5 text-sm font-medium text-on-accent no-underline hover:bg-accent"
+          >
+            Solicitar este servicio
+          </a>
+          <a
+            href={withBase('/servicios')}
+            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-paper px-4 py-2.5 text-sm font-medium text-ink no-underline hover:border-accent-border hover:text-accent-strong"
+          >
+            Volver al catálogo
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Servicios relacionados dinámicos -->
+    {relatedServices.length > 0 && (
+      <section aria-labelledby="heading-relacionados" class="mt-16 border-t border-border pt-14">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="m-0 font-mono text-xs font-medium tracking-wider text-accent-strong uppercase">
+              Continuar explorando
+            </p>
+            <h2 id="heading-relacionados" class="mt-1.5 text-2xl font-semibold text-ink">
+              Servicios relacionados
+            </h2>
+          </div>
+          <a
+            href={withBase(`/servicios?categoria=${service.category}`)}
+            class="text-sm font-medium text-accent-strong no-underline hover:underline"
+          >
+            Ver más en {categoryLabel} →
+          </a>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {relatedServices.map((rel) => (
+            <ServiceCard
+              slug={rel.slug}
+              code={rel.code}
+              title={rel.title}
+              category={rel.category}
+              summary={rel.summary}
+              image={rel.image}
+              imageAlt={rel.imageAlt}
+              priceCLP={rel.priceCLP}
+              estimatedTime={rel.estimatedTime}
+              modality={rel.modality}
+              symptoms={rel.symptoms}
+              includes={rel.includes}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+  </section>
+</BaseLayout>
